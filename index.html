@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#06120e" />
+    <meta name="description" content="Garden Line - an original-code garden-defense arcade homage." />
+    <title>Garden Line — Original Arcade Garden Defense</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2306120e'/%3E%3Cpath fill='%23b9f56c' d='M5 15c0-6 5-10 11-10s11 4 11 10c0 3-3 4-5 4H10c-2 0-5-1-5-4z'/%3E%3Cpath fill='%23f7e7c4' d='M13 18h6v9h-6z'/%3E%3Ccircle cx='12' cy='11' r='2' fill='%23ff8fb1'/%3E%3Ccircle cx='20' cy='12' r='2' fill='%23ff8fb1'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --ink: #effff0;
+        --leaf: #b9f56c;
+        --mint: #6fe8c2;
+        --amber: #ffcf72;
+        --rose: #ff819e;
+        --panel: rgba(7, 22, 18, 0.94);
+      }
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; background: #030906; color: var(--ink); overflow: hidden; font-family: Outfit, system-ui, sans-serif; }
+      body { display: grid; place-items: center; overscroll-behavior: none; touch-action: none; }
+      #app { position: relative; width: min(100vw, 150vh); height: min(100vh, 66.667vw); overflow: hidden; background: #06120e; box-shadow: 0 0 90px #000 inset; }
+      canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+      .hidden { display: none !important; }
+      .screen { position: absolute; inset: 0; display: grid; place-items: center; padding: clamp(12px, 3vh, 32px); background: radial-gradient(ellipse at 50% 38%, rgba(10, 38, 28, .76), rgba(2, 7, 6, .94)); }
+      .title-inner { width: min(780px, 94%); text-align: center; }
+      .kicker { margin: 0 0 6px; font-size: clamp(9px, 1.5vh, 14px); letter-spacing: .42em; color: var(--leaf); font-weight: 700; }
+      .wordmark { margin: 0; font-family: Orbitron, sans-serif; font-weight: 900; font-size: clamp(38px, 9vh, 86px); line-height: .98; letter-spacing: .04em; text-shadow: 0 0 30px rgba(185, 245, 108, .32); }
+      .wordmark .a { color: var(--leaf); }
+      .wordmark .b { color: var(--amber); }
+      .wordmark.small { font-size: clamp(32px, 7vh, 64px); }
+      .rule { height: 2px; margin: clamp(12px, 2.4vh, 24px) auto; width: min(560px, 90%); background: linear-gradient(90deg, transparent, var(--leaf), var(--amber), transparent); }
+      .subtitle { margin: 0 0 12px; font-size: clamp(12px, 2vh, 18px); color: #bdd5c1; line-height: 1.45; }
+      .btn { font-family: Orbitron, sans-serif; font-weight: 800; letter-spacing: .1em; cursor: pointer; border: 2px solid var(--leaf); color: #07170d; background: var(--leaf); border-radius: 4px; padding: clamp(8px, 1.5vh, 14px) clamp(18px, 3vw, 34px); font-size: clamp(13px, 2vh, 18px); box-shadow: 0 0 24px rgba(185,245,108,.26); transition: transform .12s, filter .12s; }
+      .btn:hover, .btn:focus-visible { transform: translateY(-2px); filter: brightness(1.12); }
+      .btn.ghost { background: transparent; color: var(--ink); border-color: #4a7460; box-shadow: none; }
+      .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      .controls { margin: clamp(12px, 2.2vh, 22px) auto 0; display: grid; gap: 5px; width: min(660px, 96%); font-size: clamp(10px, 1.7vh, 15px); color: #a9c6b2; }
+      .controls div { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+      kbd { font-family: Orbitron, sans-serif; font-size: .88em; background: #12291f; border: 1px solid #3b6652; border-bottom-width: 3px; border-radius: 4px; padding: 2px 7px; color: #e2ffe9; }
+      .score-table { margin: clamp(10px, 2vh, 18px) auto 0; width: min(600px, 95%); border: 1px solid #2b5241; border-radius: 6px; background: rgba(4, 14, 11, .78); padding: 8px 14px; }
+      .score-table h3 { margin: 0 0 6px; font-family: Orbitron, sans-serif; font-size: clamp(10px, 1.6vh, 14px); color: var(--amber); letter-spacing: .24em; }
+      .score-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; font-size: clamp(9px, 1.5vh, 14px); }
+      .score-grid span { display: block; color: #8fb29c; }
+      .score-grid b { font-family: Orbitron, sans-serif; color: var(--ink); font-size: 1.15em; }
+      .credits { margin: 12px 0 0; font-size: clamp(9px, 1.4vh, 12px); color: #6f9480; }
+      #hud { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; justify-content: space-between; padding: clamp(8px, 1.6vh, 16px) clamp(10px, 2vw, 24px); font-family: Orbitron, sans-serif; pointer-events: none; }
+      .stat { display: flex; flex-direction: column; gap: 2px; }
+      .stat.label { font-size: clamp(8px, 1.3vh, 11px); letter-spacing: .2em; color: #85a892; }
+      .stat.value { font-size: clamp(15px, 3vh, 27px); font-weight: 800; color: var(--ink); text-shadow: 0 0 14px rgba(185,245,108,.3); }
+      .hud-right { display: flex; gap: clamp(10px, 2vw, 22px); align-items: center; }
+      .lives { font-size: clamp(15px, 2.7vh, 24px); color: var(--rose); letter-spacing: .1em; }
+      .hud-btns { display: flex; gap: 8px; pointer-events: auto; }
+      .icon-btn { width: clamp(30px, 4.6vh, 42px); height: clamp(30px, 4.6vh, 42px); border-radius: 4px; border: 1px solid #3f6a55; background: rgba(8, 25, 18, .82); color: #d7f5e1; cursor: pointer; font-family: Orbitron, sans-serif; font-size: clamp(11px, 1.7vh, 15px); }
+      .panel { width: min(600px, 94%); background: var(--panel); border: 1px solid #375c49; border-radius: 8px; padding: clamp(16px, 3vh, 30px); text-align: center; box-shadow: 0 20px 70px rgba(0,0,0,.6); }
+      .panel h2 { margin: 0 0 10px; font-family: Orbitron, sans-serif; color: var(--leaf); letter-spacing: .12em; font-size: clamp(20px, 4vh, 36px); }
+      .panel p, .panel li { font-size: clamp(12px, 1.9vh, 16px); color: #c2dbc9; line-height: 1.5; }
+      .panel ul { text-align: left; padding-left: 1.2em; margin: 8px 0 16px; }
+      .stats { display: flex; justify-content: center; gap: clamp(12px, 4vw, 46px); margin: clamp(10px, 2vh, 22px) 0; }
+      .stat.value.big { font-size: clamp(22px, 4.4vh, 40px); color: var(--amber); }
+      .banner { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; background: rgba(2, 8, 6, .45); }
+      .banner h2 { margin: 0; font-family: Orbitron, sans-serif; font-size: clamp(30px, 7vh, 64px); color: var(--leaf); text-shadow: 0 0 28px rgba(185,245,108,.42); letter-spacing: .08em; }
+      .banner p { margin: 8px 0 0; font-size: clamp(12px, 2vh, 18px); color: #d9f4de; }
+      #touch-fire { position: absolute; right: clamp(14px, 3vw, 34px); bottom: clamp(14px, 3vh, 30px); width: clamp(62px, 10vh, 92px); height: clamp(62px, 10vh, 92px); border-radius: 50%; border: 2px solid var(--amber); background: rgba(255,207,114,.17); color: var(--amber); font-family: Orbitron, sans-serif; font-weight: 900; font-size: clamp(14px, 2.2vh, 20px); touch-action: none; }
+      #touch-hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); font-size: 11px; color: #789582; pointer-events: none; }
+      @media (max-width: 720px) {
+        .score-grid { grid-template-columns: repeat(2, 1fr); }
+        .controls { font-size: 10px; }
+        .credits { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Garden Line arcade game screen"></canvas>
+
+      <div id="hud" class="hidden">
+        <div class="stat"><span class="stat label">SCORE</span><span id="hud-score" class="stat value">0</span></div>
+        <div class="stat"><span class="stat label">WAVE</span><span id="hud-wave" class="stat value">1</span></div>
+        <div class="hud-right">
+          <div class="stat"><span class="stat label">BEST</span><span id="hud-best" class="stat value">0</span></div>
+          <div id="hud-lives" class="lives" aria-label="Lives remaining"></div>
+          <div class="hud-btns">
+            <button id="btn-mute" class="icon-btn" aria-label="Toggle sound" title="Mute (M)">♪</button>
+            <button id="btn-pause" class="icon-btn" aria-label="Pause" title="Pause (P)">II</button>
+          </div>
+        </div>
+      </div>
+
+      <section id="screen-title" class="screen">
+        <div class="title-inner">
+          <p class="kicker">AN ORIGINAL-CODE ARCADE HOMAGE</p>
+          <h1 class="wordmark"><span class="a">GARDEN</span> <span class="b">LINE</span></h1>
+          <div class="rule"></div>
+          <p class="subtitle">Segmented inchworms are creeping through the toadstool patch.<br />Hold the bottom line, carve a path, and keep the garden growing.</p>
+          <div class="btn-row">
+            <button id="btn-play" class="btn">START GAME</button>
+            <button id="btn-how" class="btn ghost">HOW TO PLAY</button>
+          </div>
+          <div class="controls">
+            <div><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>WASD</kbd> · mouse or trackpad · touch drag</div>
+            <div><kbd>SPACE</kbd> / click / FIRE to shoot · <kbd>P</kbd> pause · <kbd>M</kbd> mute · <kbd>ENTER</kbd> start</div>
+          </div>
+          <div class="score-table">
+            <h3>SCORE TABLE</h3>
+            <div class="score-grid">
+              <div><span>WORM HEAD</span><b>150</b></div>
+              <div><span>BODY</span><b>100</b></div>
+              <div><span>SPIDER</span><b>200</b></div>
+              <div><span>SCORPION</span><b>400</b></div>
+            </div>
+          </div>
+          <p class="credits">Original code, original geometry, synthesized sound. No copied sprites, names or audio.</p>
+        </div>
+      </section>
+
+      <section id="screen-how" class="screen hidden">
+        <div class="panel">
+          <h2>How to play</h2>
+          <ul>
+            <li>Move the blaster with arrow keys, WASD, mouse/trackpad, or touch drag. Fire with <kbd>SPACE</kbd>, a click, or the FIRE button.</li>
+            <li>Shoot an inchworm body to split the chain. Every hit seed grows a fresh toadstool.</li>
+            <li>Toadstools take four hits. A scorpion crossing the patch poisons them; inchworms above poisoned toadstools dive straight down.</li>
+            <li>Worms reaching the last row turn back up and chase your blaster. Spiders bounce through the player zone.</li>
+            <li>Three lives. Each wave adds inchworms and speed. <kbd>P</kbd> pauses, <kbd>M</kbd> mutes.</li>
+          </ul>
+          <button id="btn-how-back" class="btn">BACK</button>
+        </div>
+      </section>
+
+      <section id="screen-over" class="screen hidden">
+        <div class="title-inner">
+          <p class="kicker">THE GARDEN IS OVERGROWN</p>
+          <h1 class="wordmark small"><span class="a">GAME</span> <span class="b">OVER</span></h1>
+          <div class="stats">
+            <div class="stat"><span class="stat label">SCORE</span><span id="final-score" class="stat value big">0</span></div>
+            <div class="stat"><span class="stat label">WAVE</span><span id="final-wave" class="stat value big">1</span></div>
+            <div class="stat"><span class="stat label">BEST</span><span id="final-best" class="stat value big">0</span></div>
+          </div>
+          <div class="btn-row"><button id="btn-restart" class="btn">PLAY AGAIN</button><button id="btn-title" class="btn ghost">TITLE</button></div>
+          <p class="credits">Press <kbd>ENTER</kbd> to restart</p>
+        </div>
+      </section>
+
+      <section id="screen-pause" class="screen hidden">
+        <div class="panel">
+          <h2>PAUSED</h2>
+          <p>The garden is holding its breath.</p>
+          <button id="btn-resume" class="btn">RESUME</button>
+        </div>
+      </section>
+
+      <div id="banner" class="banner hidden"><h2 id="banner-title">WAVE 1</h2><p id="banner-sub"></p></div>
+      <button id="touch-fire" class="hidden" aria-label="Fire">FIRE</button>
+      <div id="touch-hint" class="hidden">DRAG TO MOVE</div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
