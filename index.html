@@ -23,6 +23,7 @@
       html, body { width: 100%; height: 100%; margin: 0; background: #030906; color: var(--ink); overflow: hidden; font-family: Outfit, system-ui, sans-serif; }
       body { display: grid; place-items: center; overscroll-behavior: none; touch-action: none; }
       #app { position: relative; width: min(100vw, 150vh); height: min(100vh, 66.667vw); overflow: hidden; background: #06120e; box-shadow: 0 0 90px #000 inset; }
+      @media (max-aspect-ratio: 1/1) { #app { width: 100vw; height: 100vh; } }
       canvas { display: block; width: 100%; height: 100%; touch-action: none; }
       .hidden { display: none !important; }
       .screen { position: absolute; inset: 0; display: grid; place-items: center; padding: clamp(12px, 3vh, 32px); background: radial-gradient(ellipse at 50% 38%, rgba(10, 38, 28, .76), rgba(2, 7, 6, .94)); }
